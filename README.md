@@ -137,5 +137,20 @@ nmcli d wifi connect YOUR_ACCESS_POINT password YOUR_PASSWORD
 
 Additional help regarding connection to access point itself: https://linuxhint.com/3-ways-to-connect-to-wifi-from-the-command-line-on-debian/
 
+### SmartChip S9082C / S9082xs (02E7:9082)
+Many budget X96 Mini production runs use the unlicensed SmartChip S9082C / S9082xs chipset instead of genuine Realtek silicon. You can check your SDIO hardware ID with:
+```bash
+cat /sys/bus/sdio/devices/*/uevent
+```
+If your ID is `02E7:9082`, the standard `rtl8189ES_linux` driver will fail to connect or detect access points due to a +25 MHz RF synthesizer PLL frequency offset. Use the dedicated S9082C driver with DKMS support:
+```bash
+git clone https://github.com/Neur-alx/s9082c-linux-driver.git
+cd s9082c-linux-driver
+sudo make dkms_install
+sudo cp s9082c.conf /etc/modprobe.d/
+sudo modprobe s9082c
+```
+See the [Neur-alx/s9082c-linux-driver](https://github.com/Neur-alx/s9082c-linux-driver) repository for troubleshooting and architectural details.
+
 ## Troubleshootings
 * You can attach a keyboard and mouse to the USB ports. The Logitech receiver is also working such that I could use my keyboard.
